@@ -31,7 +31,9 @@ jobs:
               with urllib.request.urlopen(request, timeout=25) as response:
                   return json.loads(response.read().decode("utf-8"))
 
-          universe_id = 10770063377
+          place_id = 117090975481234
+          universe = get_json(f"https://apis.roblox.com/universes/v1/places/{place_id}/universe")
+          universe_id = int(universe["universeId"])
           details = get_json(f"https://games.roblox.com/v1/games?universeIds={universe_id}")
           games = details.get("data", [])
           if not games:
@@ -66,7 +68,7 @@ jobs:
 
           result = {
               "universeId": universe_id,
-              "placeId": 117090975481234,
+              "placeId": place_id,
               "name": game.get("name", "Guess The Anime"),
               "playing": current,
               "visits": int(game.get("visits") or 0),
@@ -76,7 +78,7 @@ jobs:
               "thumbnails": thumbs
           }
           path.parent.mkdir(parents=True, exist_ok=True)
-          path.write_text(json.dumps(result, indent=2) + "\\n")
+          path.write_text(json.dumps(result, indent=2) + "\n")
           print(json.dumps({k: result[k] for k in ("playing", "visits", "peakCcu", "updatedAt")}, indent=2))
           PY
       - name: Commit updated stats

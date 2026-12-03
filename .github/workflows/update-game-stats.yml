@@ -1,0 +1,92 @@
+name: Update Roblox game stats
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: roblox-game-stats
+  cancel-in-progress: true
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Fetch public Roblox data and update tracked peak
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import urllib.request
+          from datetime import datetime, timezone
+
+          path = pathlib.Path("data/game-stats.json")
+          old = json.loads(path.read_text()) if path.exists() else {}
+          headers = {"User-Agent": "PizzaMafiaGames/1.0 (public Roblox game stats)"}
+
+          def get_json(url):
+              request = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(request, timeout=25) as response:
+                  return json.loads(response.read().decode("utf-8"))
+
+          universe_id = 10770063377
+          details = get_json(f"https://games.roblox.com/v1/games?universeIds={universe_id}")
+          games = details.get("data", [])
+          if not games:
+              raise RuntimeError("Roblox returned no game data")
+          game = games[0]
+          current = int(game.get("playing") or 0)
+          previous_peak = old.get("peakCcu")
+          previous_peak = int(previous_peak) if previous_peak is not None else None
+          now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+          peak = max(previous_peak or 0, current)
+          peak_since = old.get("peakCcuSince") or now
+          if previous_peak is None or current > previous_peak:
+              peak_since = now
+
+          thumbs = []
+          try:
+              media = get_json(
+                  f"https://thumbnails.roblox.com/v1/games/multiget/thumbnails"
+                  f"?universeIds={universe_id}&countPerUniverse=10&size=768x432&format=Png&isCircular=false"
+              )
+              for group in media.get("data", []):
+                  for item in group.get("thumbnails", []):
+                      image_url = item.get("imageUrl")
+                      if image_url and image_url not in [entry["url"] for entry in thumbs]:
+                          thumbs.append({"url": image_url, "alt": item.get("altText") or game.get("name", "Roblox game thumbnail")})
+          except Exception as error:
+              print(f"Thumbnail refresh failed; retaining previous images: {error}")
+              thumbs = old.get("thumbnails", [])
+
+          if not thumbs:
+              thumbs = old.get("thumbnails", [])
+
+          result = {
+              "universeId": universe_id,
+              "placeId": 117090975481234,
+              "name": game.get("name", "Guess The Anime"),
+              "playing": current,
+              "visits": int(game.get("visits") or 0),
+              "peakCcu": peak,
+              "peakCcuSince": peak_since,
+              "updatedAt": now,
+              "thumbnails": thumbs
+          }
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(result, indent=2) + "\\n")
+          print(json.dumps({k: result[k] for k in ("playing", "visits", "peakCcu", "updatedAt")}, indent=2))
+          PY
+      - name: Commit updated stats
+        run: |
+          if git diff --quiet -- data/game-stats.json; then
+            echo "No stats changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/game-stats.json
+          git commit -m "Update public Roblox game stats"
+          git push

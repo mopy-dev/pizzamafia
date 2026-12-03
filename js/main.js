@@ -40,5 +40,53 @@
   const glow = $('.cursor-glow');
   if (glow && matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches)
     addEventListener('pointermove', e => { glow.style.left=e.clientX+'px'; glow.style.top=e.clientY+'px'; }, {passive:true});
+  const audio = $('#mafia-audio');
+  const musicPlayer = $('#music-player');
+  const musicToggle = $('#music-toggle');
+  const musicStatus = $('#music-status');
+  const musicVolume = $('#music-volume');
+  const musicMute = $('#music-mute');
+  let previousVolume = 0.28;
+  if (audio) audio.volume = 0.28;
+  musicToggle?.addEventListener('click', async () => {
+    if (!audio) return;
+    if (audio.paused) {
+      try {
+        await audio.play();
+        musicPlayer?.classList.add('is-playing');
+        musicToggle.setAttribute('aria-label', 'Pause background music');
+        musicToggle.setAttribute('aria-pressed', 'true');
+        if (musicStatus) musicStatus.textContent = 'NOW PLAYING';
+      } catch {
+        if (musicStatus) musicStatus.textContent = 'COULD NOT PLAY AUDIO';
+      }
+    } else {
+      audio.pause();
+      musicPlayer?.classList.remove('is-playing');
+      musicToggle.setAttribute('aria-label', 'Play background music');
+      musicToggle.setAttribute('aria-pressed', 'false');
+      if (musicStatus) musicStatus.textContent = 'SOUNDTRACK PAUSED';
+    }
+  });
+  musicVolume?.addEventListener('input', () => {
+    if (!audio) return;
+    audio.volume = Number(musicVolume.value);
+    if (audio.volume > 0) previousVolume = audio.volume;
+    if (musicMute) musicMute.textContent = audio.volume === 0 ? '×' : '♪';
+  });
+  musicMute?.addEventListener('click', () => {
+    if (!audio || !musicVolume) return;
+    if (audio.volume > 0) {
+      previousVolume = audio.volume;
+      audio.volume = 0;
+      musicVolume.value = '0';
+      musicMute.textContent = '×';
+    } else {
+      audio.volume = previousVolume || 0.28;
+      musicVolume.value = String(audio.volume);
+      musicMute.textContent = '♪';
+    }
+  });
+  audio?.addEventListener('error', () => { if (musicStatus) musicStatus.textContent = 'AUDIO UNAVAILABLE'; });
   $('#year').textContent = new Date().getFullYear();
 })();

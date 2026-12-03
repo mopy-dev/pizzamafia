@@ -30,13 +30,62 @@
   } else $$('.reveal').forEach(el => el.classList.add('visible'));
   $('.menu-toggle')?.addEventListener('click', () => nav?.classList.toggle('menu-open'));
   $$('.nav nav a').forEach(link => link.addEventListener('click', () => nav?.classList.remove('menu-open')));
-  const tabs = $$('.tab'), card = $('.game-card'), empty = $('#empty-games');
+  const tabs = $('.tab'), card = $('.game-card'), empty = $('#empty-games');
   tabs.forEach(tab => tab.addEventListener('click', () => {
     tabs.forEach(item => item.classList.toggle('active', item === tab));
     const current = tab.dataset.filter === 'current';
     if (card) card.hidden = !current;
     if (empty) empty.hidden = current;
   }));
+  const statsFormat = value => Number(value || 0).toLocaleString('en-US');
+  const loadGameStats = async () => {
+    const feature = $('#game-feature-image');
+    const thumbs = $('#game-thumbnails');
+    const updated = $('#game-updated');
+    try {
+      const response = await fetch('data/game-stats.json?ts=' + Date.now(), {cache:'no-store'});
+      if (!response.ok) throw new Error('Stats file unavailable');
+      const data = await response.json();
+      $('#game-peak').textContent = data.peakCcu == null ? '—' : statsFormat(data.peakCcu);
+      $('#game-visits').textContent = data.visits == null ? '—' : statsFormat(data.visits);
+      $('#game-playing').textContent = data.playing == null ? '—' : statsFormat(data.playing);
+      if (updated && data.updatedAt) {
+        const date = new Date(data.updatedAt);
+        updated.textContent = 'UPDATED ' + date.toLocaleString('en-US', {dateStyle:'medium',timeStyle:'short'}) + ' · PEAK TRACKING SINCE ' + new Date(data.peakCcuSince || data.updatedAt).toLocaleDateString('en-US');
+      } else if (updated) updated.textContent = 'WAITING FOR FIRST ROBLOX DATA SYNC';
+      const images = Array.isArray(data.thumbnails) ? data.thumbnails.filter(item => item && item.url) : [];
+      if (feature && images.length) {
+        feature.src = images[0].url;
+        feature.classList.add('loaded');
+        feature.alt = images[0].alt || 'Guess The Anime Roblox game thumbnail';
+        if (thumbs) {
+          thumbs.innerHTML = '';
+          images.slice(0,8).forEach((item,index) => {
+            const button = document.createElement('button');
+            button.className = 'game-thumb' + (index === 0 ? ' active' : '');
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Show game thumbnail ' + (index + 1));
+            const image = document.createElement('img');
+            image.src = item.url;
+            image.alt = '';
+            image.loading = 'lazy';
+            button.append(image);
+            button.addEventListener('click', () => {
+              feature.src = item.url;
+              feature.alt = item.alt || 'Guess The Anime Roblox game thumbnail';
+              thumbs.querySelectorAll('.game-thumb').forEach(thumb => thumb.classList.remove('active'));
+              button.classList.add('active');
+            });
+            thumbs.append(button);
+          });
+        }
+      }
+    } catch (error) {
+      if (updated) updated.textContent = 'LIVE DATA IS TEMPORARILY UNAVAILABLE';
+    }
+  };
+  loadGameStats();
+  setInterval(loadGameStats, 60000);
   const glow = $('.cursor-glow');
   if (glow && matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches)
     addEventListener('pointermove', e => { glow.style.left=e.clientX+'px'; glow.style.top=e.clientY+'px'; }, {passive:true});

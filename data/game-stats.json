@@ -1,11 +1,28 @@
 {
+  "universeId": 10770063377,
   "placeId": 117090975481234,
-  "universeId": null,
-  "name": "Guess The Anime",
-  "playing": null,
-  "visits": null,
-  "peakCcu": null,
-  "peakCcuSince": null,
-  "updatedAt": null,
-  "thumbnails": []
+  "name": "Guess The Anime [\ud83c\udf0eMATCHMAKING] ",
+  "playing": 1290,
+  "visits": 2060648,
+  "peakCcu": 1290,
+  "peakCcuSince": "2026-12-04T10:03:45Z",
+  "updatedAt": "2026-12-04T10:03:45Z",
+  "thumbnails": [
+    {
+      "url": "https://tr.rbxcdn.com/180DAY-7cecba3db29c9968da8002c5ec2d7e2f/768/432/Image/Png/noFilter",
+      "alt": "Guess The Anime [\ud83c\udf0eMATCHMAKING] "
+    },
+    {
+      "url": "https://tr.rbxcdn.com/180DAY-251dc2852b16fbc7bca50eb1b3ac4d02/768/432/Image/Png/noFilter",
+      "alt": "Guess The Anime [\ud83c\udf0eMATCHMAKING] "
+    },
+    {
+      "url": "https://tr.rbxcdn.com/180DAY-0244b26fef6bf72258a70eece7eaeaf1/768/432/Image/Png/noFilter",
+      "alt": "Guess The Anime [\ud83c\udf0eMATCHMAKING] "
+    },
+    {
+      "url": "https://tr.rbxcdn.com/180DAY-e7acdf3491fadb3d7c0736af13d98c25/768/432/Image/Png/noFilter",
+      "alt": "Guess The Anime [\ud83c\udf0eMATCHMAKING] "
+    }
+  ]
 }

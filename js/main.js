@@ -30,58 +30,100 @@
   } else $$('.reveal').forEach(el => el.classList.add('visible'));
   $('.menu-toggle')?.addEventListener('click', () => nav?.classList.toggle('menu-open'));
   $$('.nav nav a').forEach(link => link.addEventListener('click', () => nav?.classList.remove('menu-open')));
-  const tabs = $('.tab'), card = $('.game-card'), empty = $('#empty-games');
+  const tabs = $$('.tab'), card = $('.game-card'), empty = $('#empty-games');
   tabs.forEach(tab => tab.addEventListener('click', () => {
     tabs.forEach(item => item.classList.toggle('active', item === tab));
     const current = tab.dataset.filter === 'current';
     if (card) card.hidden = !current;
     if (empty) empty.hidden = current;
   }));
+
   const statsFormat = value => Number(value || 0).toLocaleString('en-US');
+  const getPublicJson = async (path, hosts) => {
+    let lastError;
+    for (const host of hosts) {
+      try {
+        const response = await fetch(host + path, {cache:'no-store'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return await response.json();
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error('Public API unavailable');
+  };
+
   const loadGameStats = async () => {
     const feature = $('#game-feature-image');
     const thumbs = $('#game-thumbnails');
     const updated = $('#game-updated');
+    const peakElement = $('#game-peak');
+    const visitsElement = $('#game-visits');
+    const playingElement = $('#game-playing');
+    if (updated && !updated.dataset.loaded) updated.textContent = 'FETCHING LIVE ROBLOX DATA…';
     try {
-      const response = await fetch('data/game-stats.json?ts=' + Date.now(), {cache:'no-store'});
-      if (!response.ok) throw new Error('Stats file unavailable');
-      const data = await response.json();
-      $('#game-peak').textContent = data.peakCcu == null ? '—' : statsFormat(data.peakCcu);
-      $('#game-visits').textContent = data.visits == null ? '—' : statsFormat(data.visits);
-      $('#game-playing').textContent = data.playing == null ? '—' : statsFormat(data.playing);
-      if (updated && data.updatedAt) {
-        const date = new Date(data.updatedAt);
-        updated.textContent = 'UPDATED ' + date.toLocaleString('en-US', {dateStyle:'medium',timeStyle:'short'}) + ' · PEAK TRACKING SINCE ' + new Date(data.peakCcuSince || data.updatedAt).toLocaleDateString('en-US');
-      } else if (updated) updated.textContent = 'WAITING FOR FIRST ROBLOX DATA SYNC';
-      const images = Array.isArray(data.thumbnails) ? data.thumbnails.filter(item => item && item.url) : [];
-      if (feature && images.length) {
-        feature.src = images[0].url;
-        feature.classList.add('loaded');
-        feature.alt = images[0].alt || 'Guess The Anime Roblox game thumbnail';
-        if (thumbs) {
-          thumbs.innerHTML = '';
-          images.slice(0,8).forEach((item,index) => {
-            const button = document.createElement('button');
-            button.className = 'game-thumb' + (index === 0 ? ' active' : '');
-            button.type = 'button';
-            button.setAttribute('aria-label', 'Show game thumbnail ' + (index + 1));
-            const image = document.createElement('img');
-            image.src = item.url;
-            image.alt = '';
-            image.loading = 'lazy';
-            button.append(image);
-            button.addEventListener('click', () => {
-              feature.src = item.url;
-              feature.alt = item.alt || 'Guess The Anime Roblox game thumbnail';
-              thumbs.querySelectorAll('.game-thumb').forEach(thumb => thumb.classList.remove('active'));
-              button.classList.add('active');
-            });
-            thumbs.append(button);
+      const placeId = '117090975481234';
+      const universeInfo = await getPublicJson('/universes/v1/places/' + placeId + '/universe', ['https://apis.roblox.com','https://apis.roproxy.com']);
+      const universeId = universeInfo.universeId;
+      if (!universeId) throw new Error('Roblox did not return a universe ID');
+
+      const gameInfo = await getPublicJson('/v1/games?universeIds=' + universeId, ['https://games.roblox.com','https://games.roproxy.com']);
+      const game = gameInfo.data && gameInfo.data[0];
+      if (!game) throw new Error('Roblox game data was empty');
+
+      const playing = Number(game.playing || 0);
+      const visits = Number(game.visits || 0);
+      if (playingElement) playingElement.textContent = statsFormat(playing);
+      if (visitsElement) visitsElement.textContent = statsFormat(visits);
+
+      const peakKey = 'pizza-mafia-peak-' + universeId;
+      let peakRecord = null;
+      try { peakRecord = JSON.parse(localStorage.getItem(peakKey) || 'null'); } catch {}
+      const previousPeak = peakRecord && Number(peakRecord.value) || 0;
+      const peak = Math.max(previousPeak, playing);
+      if (!peakRecord || peak > previousPeak) {
+        peakRecord = {value:peak,since:new Date().toISOString()};
+        try { localStorage.setItem(peakKey, JSON.stringify(peakRecord)); } catch {}
+      }
+      if (peakElement) peakElement.textContent = statsFormat(peak);
+      if (updated) {
+        updated.textContent = 'LIVE ROBLOX DATA · PEAK TRACKED ON THIS DEVICE SINCE ' + new Date(peakRecord.since).toLocaleDateString('en-US');
+        updated.dataset.loaded = 'true';
+      }
+
+      if (!feature || feature.dataset.fetched === 'true') return;
+      const thumbnailData = await getPublicJson('/v1/games/' + universeId + '/thumbnails?count=10&size=768x432&format=Png&isCircular=false', ['https://thumbnails.roblox.com','https://thumbnails.roproxy.com']);
+      const images = (thumbnailData.data || []).filter(item => item.imageUrl).map(item => ({url:item.imageUrl,alt:item.altText || game.name || 'Roblox game thumbnail'}));
+      if (!images.length) throw new Error('Roblox returned no game thumbnails');
+
+      feature.src = images[0].url;
+      feature.alt = images[0].alt;
+      feature.dataset.fetched = 'true';
+      feature.classList.add('loaded');
+      if (thumbs) {
+        thumbs.replaceChildren();
+        images.slice(0,10).forEach((item,index) => {
+          const button = document.createElement('button');
+          button.className = 'game-thumb' + (index === 0 ? ' active' : '');
+          button.type = 'button';
+          button.setAttribute('aria-label','Show game thumbnail ' + (index + 1));
+          const image = document.createElement('img');
+          image.src = item.url;
+          image.alt = '';
+          image.loading = 'lazy';
+          button.append(image);
+          button.addEventListener('click', () => {
+            feature.src = item.url;
+            feature.alt = item.alt;
+            thumbs.querySelectorAll('.game-thumb').forEach(thumb => thumb.classList.remove('active'));
+            button.classList.add('active');
           });
-        }
+          thumbs.append(button);
+        });
       }
     } catch (error) {
-      if (updated) updated.textContent = 'LIVE DATA IS TEMPORARILY UNAVAILABLE';
+      console.error('Pizza Mafia Roblox data:', error);
+      if (updated) updated.textContent = 'ROBLOX DATA TEMPORARILY UNAVAILABLE — RETRYING';
     }
   };
   loadGameStats();

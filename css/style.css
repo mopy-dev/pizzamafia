@@ -60,3 +60,15 @@
 .game-data-footer{display:flex;justify-content:space-between;gap:10px;padding:14px 5px 4px;font:700 7px var(--display);letter-spacing:.13em;color:#8b7443}
 .game-data-footer span:first-child{color:#94742d}
 @media(max-width:650px){.game-card{padding:8px}.game-image{height:245px}.game-thumb{flex-basis:88px;height:56px}.game-meta{align-items:flex-start;gap:15px}.game-meta h3{font-size:21px}.game-play{padding:12px 10px;font-size:8px;white-space:nowrap}.game-live-stats>div{padding:15px 10px;gap:6px}.game-live-stats span{font-size:7px;letter-spacing:.08em}.game-live-stats strong{font-size:25px}.game-live-stats small{font-size:8px}.game-data-footer{font-size:6px;letter-spacing:.07em}}
+
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start;max-width:none}
+.game-grid .game-card{min-width:0;max-width:none}
+.game-grid .game-image{height:clamp(210px,25vw,340px)}
+.game-grid .game-meta{align-items:flex-start;gap:12px;flex-wrap:wrap}
+.game-grid .game-meta h3{font-size:clamp(20px,2.1vw,27px)}
+.game-grid .game-play{white-space:nowrap}
+.game-grid .game-live-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.game-grid .game-live-stats>div{padding:18px 15px}
+.game-grid .game-data-footer{font-size:6px;letter-spacing:.07em}
+.game-grid .game-thumbnails:empty{display:none}
+@media(max-width:760px){.game-grid{grid-template-columns:1fr;gap:18px}.game-grid .game-image{height:clamp(230px,58vw,360px)}}

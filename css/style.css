@@ -156,3 +156,8 @@
  .game-grid .game-live-stats>.stat-visits strong{grid-column:2;grid-row:1 / span 2}
  .game-grid .game-live-stats>.stat-visits small{grid-column:1;grid-row:2}
 }
+
+
+/* Center the full-width visits metric */
+.game-grid .game-live-stats>.stat-visits{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;padding:20px 14px}
+.game-grid .game-live-stats>.stat-visits span,.game-grid .game-live-stats>.stat-visits strong,.game-grid .game-live-stats>.stat-visits small{grid-column:auto;grid-row:auto;align-self:center;text-align:center}

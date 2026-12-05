@@ -52,6 +52,8 @@
   const loadRobloxGame = async card => {
     const placeId = card.dataset.gameId;
     const updated = $('.game-updated', card);
+    const feature = $('.game-feature-image', card);
+    const thumbs = $('.game-thumbnails', card);
     try {
       const universe = await getPublicJson('/universes/v1/places/' + placeId + '/universe', ['https://apis.roblox.com','https://apis.roproxy.com']);
       const universeId = universe.universeId;
@@ -62,31 +64,80 @@
       $('.game-visits', card).textContent = statsFormat(game.visits);
       $('.game-favorites', card).textContent = statsFormat(game.favoritedCount);
       if (updated) updated.textContent = 'UPDATED ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + ' · LIVE ROBLOX DATA';
-      const feature = $('.game-feature-image', card), thumbs = $('.game-thumbnails', card);
-      if (!feature || feature.dataset.loaded === 'true') return;
-      let media;
-      try {
-        media = await getPublicJson('/v1/games/multiget/thumbnails?universeIds=' + universeId + '&countPerUniverse=10&size=768x432&format=Png&isCircular=false', ['https://thumbnails.roblox.com','https://thumbnails.roproxy.com']);
-      } catch {
-        media = await getPublicJson('/v1/games/' + universeId + '/thumbnails?count=10&size=768x432&format=Png&isCircular=false', ['https://thumbnails.roblox.com','https://thumbnails.roproxy.com']);
-      }
+
+      if (!feature || feature.dataset.galleryLoaded === 'true' || feature.dataset.galleryLoading === 'true') return;
+      feature.dataset.galleryLoading = 'true';
+      if (thumbs) { thumbs.classList.add('is-loading'); thumbs.setAttribute('aria-busy','true'); }
+      const imageHosts = ['https://thumbnails.roblox.com','https://thumbnails.roproxy.com'];
+      const candidates = [
+        '/v1/games/' + universeId + '/thumbnails?sortOrder=Asc&count=10&size=768x432&format=Png&isCircular=false',
+        '/v1/places/' + placeId + '/thumbnails?sortOrder=Asc&count=10&size=768x432&format=Png&isCircular=false',
+        '/v1/games/icons?universeIds=' + universeId + '&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false'
+      ];
       let images = [];
-      for (const entry of (media.data || [])) for (const item of (entry.thumbnails || [entry])) if (item.imageUrl) images.push({url:item.imageUrl,alt:item.altText || game.name + ' thumbnail'});
-      images = images.filter((item,index,self) => self.findIndex(other => other.url === item.url) === index);
-      if (!images.length) throw new Error('No public thumbnails returned');
-      feature.src=images[0].url; feature.alt=images[0].alt; feature.dataset.loaded='true'; feature.classList.add('loaded');
+      for (const path of candidates) {
+        try {
+          const result = await getPublicJson(path,imageHosts);
+          for (const entry of (result.data || [])) {
+            for (const item of (entry.thumbnails || [entry])) {
+              const url = item.imageUrl || item.thumbnailUrl;
+              if (url && (!item.state || item.state === 'Completed')) images.push({url,alt:item.altText || game.name + ' Roblox image'});
+            }
+          }
+          images = images.filter((item,index,self) => self.findIndex(other => other.url === item.url) === index);
+          if (images.length) break;
+        } catch (error) { console.warn('Roblox thumbnail endpoint failed:',path,error); }
+      }
+      if (!images.length) throw new Error('No public images available');
+      const showImage = (item,index) => {
+        feature.classList.remove('loaded','image-unavailable');
+        const preload = new Image();
+        preload.onload = () => {
+          feature.src = item.url;
+          feature.alt = item.alt;
+          feature.classList.add('loaded');
+          feature.dataset.galleryLoaded = 'true';
+          feature.dataset.galleryLoading = 'false';
+          if (thumbs) {
+            thumbs.querySelectorAll('.game-thumb').forEach(button => button.classList.remove('active'));
+            thumbs.querySelector('.game-thumb[data-index="' + index + '"]')?.classList.add('active');
+          }
+        };
+        preload.onerror = () => {
+          feature.classList.add('image-unavailable');
+          feature.dataset.galleryLoading = 'false';
+        };
+        preload.src = item.url;
+      };
       if (thumbs) {
         thumbs.replaceChildren();
         images.slice(0,10).forEach((item,index) => {
-          const button=document.createElement('button'); button.className='game-thumb'+(index===0?' active':''); button.type='button'; button.setAttribute('aria-label','Show thumbnail '+(index+1));
-          const image=document.createElement('img'); image.src=item.url; image.alt=''; image.loading='lazy'; button.append(image);
-          button.addEventListener('click',()=>{feature.src=item.url;feature.alt=item.alt;thumbs.querySelectorAll('.game-thumb').forEach(el=>el.classList.remove('active'));button.classList.add('active');});
+          const button = document.createElement('button');
+          button.className = 'game-thumb' + (index === 0 ? ' active' : '');
+          button.type = 'button';
+          button.dataset.index = String(index);
+          button.setAttribute('aria-label','Show Roblox image ' + (index + 1));
+          const image = document.createElement('img');
+          image.src = item.url;
+          image.alt = '';
+          image.loading = 'lazy';
+          image.onerror = () => button.classList.add('thumb-unavailable');
+          button.append(image);
+          button.addEventListener('click',() => showImage(item,index));
           thumbs.append(button);
         });
       }
+      showImage(images[0],0);
+      if (thumbs) { thumbs.classList.remove('is-loading'); thumbs.setAttribute('aria-busy','false'); }
     } catch(error) {
-      console.error('Roblox data for place '+placeId,error);
-      if(updated) updated.textContent='ROBLOX DATA UNAVAILABLE · RETRYING';
+      console.error('Roblox data for place ' + placeId,error);
+      if (updated && !updated.textContent.includes('LIVE ROBLOX DATA')) updated.textContent = 'ROBLOX DATA UNAVAILABLE · RETRYING';
+      if (thumbs) {
+        thumbs.classList.remove('is-loading');
+        thumbs.setAttribute('aria-busy','false');
+        thumbs.innerHTML = '<span class="thumbnail-note">NO PUBLIC GAME IMAGES AVAILABLE</span>';
+      }
+      if (feature) feature.dataset.galleryLoading = 'false';
     }
   };
   const refreshRobloxGames=()=>cards.forEach(loadRobloxGame);

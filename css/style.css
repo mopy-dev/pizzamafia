@@ -139,3 +139,20 @@
 /* Keep complete Roblox game artwork visible, including square game icons */
 .game-feature-image{object-fit:contain!important;object-position:center;background:#20180f}
 .game-thumb img{object-fit:contain;background:#20180f}
+
+
+/* Game stats: three compact metrics above one full-width visits row */
+.game-grid .game-live-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.game-grid .game-live-stats>.stat-visits{grid-column:1/-1;display:grid;grid-template-columns:1fr auto auto;align-items:center;column-gap:18px;border-top:1px solid #ffffff20;border-right:0;padding:16px 18px}
+.game-grid .game-live-stats>.stat-visits span{grid-column:1;grid-row:1;align-self:end}
+.game-grid .game-live-stats>.stat-visits strong{grid-column:2;grid-row:1 / span 2}
+.game-grid .game-live-stats>.stat-visits small{grid-column:3;grid-row:1;align-self:center}
+@media(max-width:650px){
+ .game-grid .game-live-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .game-grid .game-live-stats>div{padding:14px 8px}
+ .game-grid .game-live-stats span{white-space:normal;line-height:1.35}
+ .game-grid .game-live-stats>.stat-visits{grid-template-columns:1fr auto;column-gap:12px;padding:14px 11px}
+ .game-grid .game-live-stats>.stat-visits span{grid-column:1;grid-row:1}
+ .game-grid .game-live-stats>.stat-visits strong{grid-column:2;grid-row:1 / span 2}
+ .game-grid .game-live-stats>.stat-visits small{grid-column:1;grid-row:2}
+}

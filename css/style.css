@@ -72,3 +72,18 @@
 .game-grid .game-data-footer{font-size:6px;letter-spacing:.07em}
 .game-grid .game-thumbnails:empty{display:none}
 @media(max-width:760px){.game-grid{grid-template-columns:1fr;gap:18px}.game-grid .game-image{height:clamp(230px,58vw,360px)}}
+
+/* Roblox thumbnail gallery polish */
+.game-image{background:linear-gradient(135deg,#352717,#17120d 55%,#5a3b12);overflow:hidden}
+.game-feature-image{object-fit:cover;object-position:center;opacity:0;transform:scale(1.015);transition:opacity .35s ease,transform .55s ease}
+.game-feature-image.loaded{opacity:1;transform:scale(1)}
+.game-image:has(.game-feature-image:not(.loaded)):after{content:'LOADING GAME ART';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 9px var(--display);letter-spacing:.18em;color:#d9bd7d;opacity:.7;pointer-events:none}
+.game-image:has(.game-feature-image.image-unavailable):after{content:'GAME ART UNAVAILABLE'}
+.game-thumbnails{min-height:0;align-items:center;padding:10px 0 3px;scroll-snap-type:x mandatory}
+.game-thumb{position:relative;flex:0 0 112px;height:68px;overflow:hidden;border-radius:2px;scroll-snap-align:start}
+.game-thumb img{transition:transform .3s ease}
+.game-thumb:hover img{transform:scale(1.08)}
+.game-thumb.active{opacity:1;box-shadow:0 0 0 1px var(--gold)}
+.game-thumb.thumb-unavailable{display:none}
+.thumbnail-note{font:700 8px var(--display);letter-spacing:.12em;color:#94742d;padding:8px 2px}
+.game-thumbnails.is-loading:empty:after{content:'LOADING THUMBNAILS…';font:700 8px var(--display);letter-spacing:.13em;color:#94742d;padding:8px 2px}

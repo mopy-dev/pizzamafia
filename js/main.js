@@ -63,6 +63,20 @@
       if (!game) throw new Error('No public game details returned');
       $('.game-visits', card).textContent = statsFormat(game.visits);
       $('.game-favorites', card).textContent = statsFormat(game.favoritedCount);
+      const currentPlaying = Number(game.playing || 0);
+      const playingElement = $('.game-playing', card);
+      const peakElement = $('.game-peak', card);
+      if (playingElement) playingElement.textContent = statsFormat(currentPlaying);
+      if (peakElement) {
+        const peakKey = 'pizza-mafia-peak-ccu-' + universeId;
+        let observedPeak = currentPlaying;
+        try {
+          const savedPeak = Number(localStorage.getItem(peakKey) || 0);
+          observedPeak = Math.max(savedPeak, currentPlaying);
+          if (observedPeak > savedPeak) localStorage.setItem(peakKey, String(observedPeak));
+        } catch {}
+        peakElement.textContent = statsFormat(observedPeak);
+      }
       if (updated) updated.textContent = 'UPDATED ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + ' · LIVE ROBLOX DATA';
 
       if (!feature || feature.dataset.galleryLoaded === 'true' || feature.dataset.galleryLoading === 'true') return;

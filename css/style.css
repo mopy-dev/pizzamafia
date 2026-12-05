@@ -102,3 +102,40 @@
 }
 
 .nav nav a.nav-home{padding:10px 13px;border:1px solid #34260b45;color:var(--ink);font:800 9px var(--display);letter-spacing:.12em;background:#fff0c7a8;transition:.25s}.nav nav a.nav-home:hover{background:var(--ink);color:var(--gold);border-color:var(--ink)}
+
+/* Compact desktop composition — visually closer to a 75% browser zoom */
+@media(min-width:901px){
+  .section{padding:105px 8vw}
+  .kicker{margin-bottom:28px}
+  .intro-grid{gap:6vw}
+  .stats{margin-top:68px;padding-top:20px}
+  .stats strong{font-size:32px}
+  .service-grid{margin-top:46px;gap:10px}
+  .service-card{min-height:285px;padding:20px 18px}
+  .service-card h3{font-size:clamp(25px,2.5vw,34px)}
+  .games-head .section-title,.section-head .section-title{font-size:clamp(48px,5.8vw,82px)}
+  .game-list{margin-top:38px}
+  .game-grid{gap:18px}
+  .game-card{padding:10px}
+  .game-grid .game-image{height:clamp(185px,20vw,270px)}
+  .game-grid .game-meta{padding:15px 4px 12px}
+  .game-grid .game-live-stats>div{padding:13px 10px}
+  .game-thumbnails{padding:7px 0 2px}
+  .game-thumb{flex-basis:94px;height:56px}
+  .founder-grid{margin-top:48px;gap:16px}
+  .founder-photo{height:290px}
+  .contact{padding-top:100px;padding-bottom:38px}
+  .contact-bottom{margin-top:85px}
+  .mafia-interlude{min-height:410px}
+}
+@media(min-width:651px) and (max-width:900px){
+  .section{padding:90px 7vw}
+  .game-grid .game-image{height:clamp(210px,30vw,290px)}
+  .service-card{min-height:290px}
+}
+@media(max-width:650px){
+  .game-feature-image{object-fit:contain;object-position:center}
+}
+/* Keep complete Roblox game artwork visible, including square game icons */
+.game-feature-image{object-fit:contain!important;object-position:center;background:#20180f}
+.game-thumb img{object-fit:contain;background:#20180f}

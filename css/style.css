@@ -89,8 +89,6 @@
 .game-thumbnails.is-loading:empty:after{content:'LOADING THUMBNAILS…';font:700 8px var(--display);letter-spacing:.13em;color:#94742d;padding:8px 2px}
 
 /* Hero home shortcut and four live game metrics */
-.hero-home{border:1px solid #33270d45;color:var(--ink);background:#fff0c7a8;font:700 9px var(--display);letter-spacing:.13em}
-.hero-home:hover{background:var(--ink);color:var(--gold);border-color:var(--ink)}
 .game-grid .game-live-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 .game-grid .game-live-stats>div{min-width:0;padding:17px 12px}
 .game-grid .game-live-stats span{font-size:7px;letter-spacing:.09em;white-space:nowrap}
@@ -98,8 +96,9 @@
 .game-grid .game-live-stats small{font-size:8px}
 @media(max-width:650px){
  .hero-actions{flex-wrap:wrap}
- .hero-home{padding:12px 14px}
  .game-grid .game-live-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .game-grid .game-live-stats>div{padding:15px 11px}
  .game-grid .game-live-stats span{font-size:7px}
 }
+
+.nav nav a.nav-home{padding:10px 13px;border:1px solid #34260b45;color:var(--ink);font:800 9px var(--display);letter-spacing:.12em;background:#fff0c7a8;transition:.25s}.nav nav a.nav-home:hover{background:var(--ink);color:var(--gold);border-color:var(--ink)}

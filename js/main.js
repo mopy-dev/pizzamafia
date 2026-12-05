@@ -30,14 +30,13 @@
   } else $$('.reveal').forEach(el => el.classList.add('visible'));
   $('.menu-toggle')?.addEventListener('click', () => nav?.classList.toggle('menu-open'));
   $$('.nav nav a').forEach(link => link.addEventListener('click', () => nav?.classList.remove('menu-open')));
-  const tabs = $$('.tab'), card = $('.game-card'), empty = $('#empty-games');
+  const tabs = $$('.tab'), cards = $$('.game-card'), empty = $('#empty-games');
   tabs.forEach(tab => tab.addEventListener('click', () => {
     tabs.forEach(item => item.classList.toggle('active', item === tab));
     const current = tab.dataset.filter === 'current';
-    if (card) card.hidden = !current;
+    cards.forEach(item => item.hidden = !current);
     if (empty) empty.hidden = current;
   }));
-
   const statsFormat = value => Number(value || 0).toLocaleString('en-US');
   const getPublicJson = async (path, hosts) => {
     let lastError;
@@ -46,138 +45,69 @@
         const response = await fetch(host + path, {cache:'no-store'});
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return await response.json();
-      } catch (error) {
-        lastError = error;
-      }
+      } catch (error) { lastError = error; }
     }
-    throw lastError || new Error('Public API unavailable');
+    throw lastError || new Error('Roblox public API unavailable');
   };
-
-  const loadGameStats = async () => {
-    const feature = $('#game-feature-image');
-    const thumbs = $('#game-thumbnails');
-    const updated = $('#game-updated');
-    const peakElement = $('#game-peak');
-    const visitsElement = $('#game-visits');
-    const playingElement = $('#game-playing');
-    if (updated && !updated.dataset.loaded) updated.textContent = 'FETCHING LIVE ROBLOX DATA…';
+  const loadRobloxGame = async card => {
+    const placeId = card.dataset.gameId;
+    const updated = $('.game-updated', card);
     try {
-      const placeId = '117090975481234';
-      const universeInfo = await getPublicJson('/universes/v1/places/' + placeId + '/universe', ['https://apis.roblox.com','https://apis.roproxy.com']);
-      const universeId = universeInfo.universeId;
-      if (!universeId) throw new Error('Roblox did not return a universe ID');
-
-      const gameInfo = await getPublicJson('/v1/games?universeIds=' + universeId, ['https://games.roblox.com','https://games.roproxy.com']);
-      const game = gameInfo.data && gameInfo.data[0];
-      if (!game) throw new Error('Roblox game data was empty');
-
-      const playing = Number(game.playing || 0);
-      const visits = Number(game.visits || 0);
-      if (playingElement) playingElement.textContent = statsFormat(playing);
-      if (visitsElement) visitsElement.textContent = statsFormat(visits);
-
-      const peakKey = 'pizza-mafia-peak-' + universeId;
-      let peakRecord = null;
-      try { peakRecord = JSON.parse(localStorage.getItem(peakKey) || 'null'); } catch {}
-      const previousPeak = peakRecord && Number(peakRecord.value) || 0;
-      const peak = Math.max(previousPeak, playing);
-      if (!peakRecord || peak > previousPeak) {
-        peakRecord = {value:peak,since:new Date().toISOString()};
-        try { localStorage.setItem(peakKey, JSON.stringify(peakRecord)); } catch {}
+      const universe = await getPublicJson('/universes/v1/places/' + placeId + '/universe', ['https://apis.roblox.com','https://apis.roproxy.com']);
+      const universeId = universe.universeId;
+      if (!universeId) throw new Error('No universe ID returned');
+      const info = await getPublicJson('/v1/games?universeIds=' + universeId, ['https://games.roblox.com','https://games.roproxy.com']);
+      const game = info.data && info.data[0];
+      if (!game) throw new Error('No public game details returned');
+      $('.game-visits', card).textContent = statsFormat(game.visits);
+      $('.game-favorites', card).textContent = statsFormat(game.favoritedCount);
+      if (updated) updated.textContent = 'UPDATED ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + ' · LIVE ROBLOX DATA';
+      const feature = $('.game-feature-image', card), thumbs = $('.game-thumbnails', card);
+      if (!feature || feature.dataset.loaded === 'true') return;
+      let media;
+      try {
+        media = await getPublicJson('/v1/games/multiget/thumbnails?universeIds=' + universeId + '&countPerUniverse=10&size=768x432&format=Png&isCircular=false', ['https://thumbnails.roblox.com','https://thumbnails.roproxy.com']);
+      } catch {
+        media = await getPublicJson('/v1/games/' + universeId + '/thumbnails?count=10&size=768x432&format=Png&isCircular=false', ['https://thumbnails.roblox.com','https://thumbnails.roproxy.com']);
       }
-      if (peakElement) peakElement.textContent = statsFormat(peak);
-      if (updated) {
-        updated.textContent = 'LIVE ROBLOX DATA · PEAK TRACKED ON THIS DEVICE SINCE ' + new Date(peakRecord.since).toLocaleDateString('en-US');
-        updated.dataset.loaded = 'true';
-      }
-
-      if (!feature || feature.dataset.fetched === 'true') return;
-      const thumbnailData = await getPublicJson('/v1/games/' + universeId + '/thumbnails?count=10&size=768x432&format=Png&isCircular=false', ['https://thumbnails.roblox.com','https://thumbnails.roproxy.com']);
-      const images = (thumbnailData.data || []).filter(item => item.imageUrl).map(item => ({url:item.imageUrl,alt:item.altText || game.name || 'Roblox game thumbnail'}));
-      if (!images.length) throw new Error('Roblox returned no game thumbnails');
-
-      feature.src = images[0].url;
-      feature.alt = images[0].alt;
-      feature.dataset.fetched = 'true';
-      feature.classList.add('loaded');
+      let images = [];
+      for (const entry of (media.data || [])) for (const item of (entry.thumbnails || [entry])) if (item.imageUrl) images.push({url:item.imageUrl,alt:item.altText || game.name + ' thumbnail'});
+      images = images.filter((item,index,self) => self.findIndex(other => other.url === item.url) === index);
+      if (!images.length) throw new Error('No public thumbnails returned');
+      feature.src=images[0].url; feature.alt=images[0].alt; feature.dataset.loaded='true'; feature.classList.add('loaded');
       if (thumbs) {
         thumbs.replaceChildren();
         images.slice(0,10).forEach((item,index) => {
-          const button = document.createElement('button');
-          button.className = 'game-thumb' + (index === 0 ? ' active' : '');
-          button.type = 'button';
-          button.setAttribute('aria-label','Show game thumbnail ' + (index + 1));
-          const image = document.createElement('img');
-          image.src = item.url;
-          image.alt = '';
-          image.loading = 'lazy';
-          button.append(image);
-          button.addEventListener('click', () => {
-            feature.src = item.url;
-            feature.alt = item.alt;
-            thumbs.querySelectorAll('.game-thumb').forEach(thumb => thumb.classList.remove('active'));
-            button.classList.add('active');
-          });
+          const button=document.createElement('button'); button.className='game-thumb'+(index===0?' active':''); button.type='button'; button.setAttribute('aria-label','Show thumbnail '+(index+1));
+          const image=document.createElement('img'); image.src=item.url; image.alt=''; image.loading='lazy'; button.append(image);
+          button.addEventListener('click',()=>{feature.src=item.url;feature.alt=item.alt;thumbs.querySelectorAll('.game-thumb').forEach(el=>el.classList.remove('active'));button.classList.add('active');});
           thumbs.append(button);
         });
       }
-    } catch (error) {
-      console.error('Pizza Mafia Roblox data:', error);
-      if (updated) updated.textContent = 'ROBLOX DATA TEMPORARILY UNAVAILABLE — RETRYING';
+    } catch(error) {
+      console.error('Roblox data for place '+placeId,error);
+      if(updated) updated.textContent='ROBLOX DATA UNAVAILABLE · RETRYING';
     }
   };
-  loadGameStats();
-  setInterval(loadGameStats, 60000);
+  const refreshRobloxGames=()=>cards.forEach(loadRobloxGame);
+  refreshRobloxGames();
+  setInterval(refreshRobloxGames,300000);
   const glow = $('.cursor-glow');
   if (glow && matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches)
     addEventListener('pointermove', e => { glow.style.left=e.clientX+'px'; glow.style.top=e.clientY+'px'; }, {passive:true});
-  const audio = $('#mafia-audio');
-  const musicPlayer = $('#music-player');
-  const musicToggle = $('#music-toggle');
-  const musicStatus = $('#music-status');
-  const musicVolume = $('#music-volume');
-  const musicMute = $('#music-mute');
+  const audio = $('#mafia-audio'), musicPlayer = $('#music-player'), musicToggle = $('#music-toggle'), musicStatus = $('#music-status'), musicVolume = $('#music-volume'), musicMute = $('#music-mute');
   let previousVolume = 0.28;
-  if (audio) audio.volume = 0.28;
-  musicToggle?.addEventListener('click', async () => {
-    if (!audio) return;
-    if (audio.paused) {
-      try {
-        await audio.play();
-        musicPlayer?.classList.add('is-playing');
-        musicToggle.setAttribute('aria-label', 'Pause background music');
-        musicToggle.setAttribute('aria-pressed', 'true');
-        if (musicStatus) musicStatus.textContent = 'NOW PLAYING';
-      } catch {
-        if (musicStatus) musicStatus.textContent = 'COULD NOT PLAY AUDIO';
-      }
-    } else {
-      audio.pause();
-      musicPlayer?.classList.remove('is-playing');
-      musicToggle.setAttribute('aria-label', 'Play background music');
-      musicToggle.setAttribute('aria-pressed', 'false');
-      if (musicStatus) musicStatus.textContent = 'SOUNDTRACK PAUSED';
-    }
-  });
-  musicVolume?.addEventListener('input', () => {
-    if (!audio) return;
-    audio.volume = Number(musicVolume.value);
-    if (audio.volume > 0) previousVolume = audio.volume;
-    if (musicMute) musicMute.textContent = audio.volume === 0 ? '×' : '♪';
-  });
-  musicMute?.addEventListener('click', () => {
-    if (!audio || !musicVolume) return;
-    if (audio.volume > 0) {
-      previousVolume = audio.volume;
-      audio.volume = 0;
-      musicVolume.value = '0';
-      musicMute.textContent = '×';
-    } else {
-      audio.volume = previousVolume || 0.28;
-      musicVolume.value = String(audio.volume);
-      musicMute.textContent = '♪';
-    }
-  });
-  audio?.addEventListener('error', () => { if (musicStatus) musicStatus.textContent = 'AUDIO UNAVAILABLE'; });
+  if (audio) {
+    audio.volume=0.28;
+    const syncMusic=()=>{musicPlayer?.classList.toggle('is-playing',!audio.paused);musicToggle?.setAttribute('aria-label',audio.paused?'Play background music':'Pause background music');musicToggle?.setAttribute('aria-pressed',String(!audio.paused));if(musicStatus)musicStatus.textContent=audio.paused?'SOUNDTRACK PAUSED':audio.muted?'AUTOPLAY · MUTED BY BROWSER':'NOW PLAYING';};
+    const startMusic=async()=>{try{await audio.play();syncMusic();}catch{audio.muted=true;try{await audio.play();syncMusic();if(musicStatus)musicStatus.textContent='AUTOPLAY · CLICK TO UNMUTE';}catch{if(musicStatus)musicStatus.textContent='CLICK TO START MUSIC';}}};
+    startMusic();
+    const unlock=()=>{if(!audio.paused&&audio.muted){audio.muted=false;audio.volume=Number(musicVolume?.value||0.28);syncMusic();}window.removeEventListener('pointerdown',unlock);window.removeEventListener('keydown',unlock);};
+    window.addEventListener('pointerdown',unlock,{once:true});window.addEventListener('keydown',unlock,{once:true});
+    musicToggle?.addEventListener('click',async()=>{if(audio.paused){audio.muted=false;try{await audio.play();}catch{}}else audio.pause();syncMusic();});
+    musicVolume?.addEventListener('input',()=>{audio.volume=Number(musicVolume.value);if(audio.volume>0){previousVolume=audio.volume;audio.muted=false;}if(musicMute)musicMute.textContent=audio.volume===0?'×':'♪';syncMusic();});
+    musicMute?.addEventListener('click',()=>{if(audio.muted||audio.volume===0){audio.muted=false;audio.volume=previousVolume||0.28;if(musicVolume)musicVolume.value=String(audio.volume);if(musicMute)musicMute.textContent='♪';}else{previousVolume=audio.volume;audio.muted=true;if(musicMute)musicMute.textContent='×';}syncMusic();});
+    audio.addEventListener('play',syncMusic);audio.addEventListener('pause',syncMusic);audio.addEventListener('volumechange',syncMusic);audio.addEventListener('error',()=>{if(musicStatus)musicStatus.textContent='AUDIO UNAVAILABLE';});
+  }
   $('#year').textContent = new Date().getFullYear();
 })();

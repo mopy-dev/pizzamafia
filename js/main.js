@@ -30,10 +30,9 @@
   } else $$('.reveal').forEach(el => el.classList.add('visible'));
   $('.menu-toggle')?.addEventListener('click', () => nav?.classList.toggle('menu-open'));
   $$('.nav nav a').forEach(link => link.addEventListener('click', () => nav?.classList.remove('menu-open')));
-  const tabs = $$('.tab'), cards = $$('.game-card'), empty = $('#empty-games');
-  tabs.forEach(tab => tab.addEventListener('click', () => {
-    tabs.forEach(item => item.classList.toggle('active', item === tab));
-    const filter = tab.dataset.filter;
+  const tabs = $('.tab'), cards = $('.game-card'), empty = $('#empty-games');
+  const setGameFilter = filter => {
+    tabs.forEach(item => item.classList.toggle('active', item.dataset.filter === filter));
     let visibleCount = 0;
     cards.forEach(item => {
       const visible = (item.dataset.status || 'current') === filter;
@@ -41,7 +40,9 @@
       if (visible) visibleCount++;
     });
     if (empty) empty.hidden = visibleCount > 0;
-  }));
+  };
+  tabs.forEach(tab => tab.addEventListener('click', () => setGameFilter(tab.dataset.filter)));
+  setGameFilter('current');
   const statsFormat = value => Number(value || 0).toLocaleString('en-US');
   const getPublicJson = async (path, hosts) => {
     let lastError;

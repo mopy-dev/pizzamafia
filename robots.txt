@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mopy-dev.github.io/pizzamafia/sitemap.xml

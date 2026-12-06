@@ -166,3 +166,24 @@
 /* Align the full-width visits metric back to the left */
 .game-grid .game-live-stats>.stat-visits{align-items:flex-start;text-align:left}
 .game-grid .game-live-stats>.stat-visits span,.game-grid .game-live-stats>.stat-visits strong,.game-grid .game-live-stats>.stat-visits small{align-self:flex-start;text-align:left}
+
+
+/* Clearer, larger navigation buttons */
+.nav nav{gap:10px;align-items:center}
+.nav nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 17px;border:1px solid #34260b30;background:#fff0c780;color:var(--ink);font:700 12px var(--display);letter-spacing:.015em;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.nav nav a:hover{background:#ffb800;color:var(--ink);border-color:#d18400;transform:translateY(-2px)}
+.nav nav a.nav-home{min-height:44px;padding:0 19px;border:1px solid var(--ink);background:var(--ink);color:var(--gold);font-size:12px;letter-spacing:.04em}
+.nav nav a.nav-home:hover{background:#d18400;color:#fff4d1;border-color:#d18400}
+.nav-cta{min-height:46px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:.02em}
+@media(max-width:900px) and (min-width:651px){
+ .nav{padding:0 4vw}
+ .nav nav{gap:6px}
+ .nav nav a{padding:0 11px;font-size:11px}
+ .nav-cta{padding:0 14px;font-size:11px}
+}
+@media(max-width:650px){
+ .nav nav{gap:10px}
+ .nav nav a{min-height:46px;padding:0 15px;font-size:13px}
+ .nav nav a.nav-home{min-height:46px}
+ .nav-cta{min-height:40px;padding:0 13px;font-size:10px}
+}

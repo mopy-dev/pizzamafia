@@ -33,9 +33,14 @@
   const tabs = $$('.tab'), cards = $$('.game-card'), empty = $('#empty-games');
   tabs.forEach(tab => tab.addEventListener('click', () => {
     tabs.forEach(item => item.classList.toggle('active', item === tab));
-    const current = tab.dataset.filter === 'current';
-    cards.forEach(item => item.hidden = !current);
-    if (empty) empty.hidden = current;
+    const filter = tab.dataset.filter;
+    let visibleCount = 0;
+    cards.forEach(item => {
+      const visible = (item.dataset.status || 'current') === filter;
+      item.hidden = !visible;
+      if (visible) visibleCount++;
+    });
+    if (empty) empty.hidden = visibleCount > 0;
   }));
   const statsFormat = value => Number(value || 0).toLocaleString('en-US');
   const getPublicJson = async (path, hosts) => {

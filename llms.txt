@@ -1,0 +1,32 @@
+# Pizza Mafia Games
+
+> Pizza Mafia Games is an independent Roblox game studio focused on building experiences and helping games grow through development, LiveOps, analytics and monetization.
+
+## Official website
+- https://mopy-dev.github.io/pizzamafia/
+
+## About
+Pizza Mafia Games is a small, highly skilled Roblox game studio. Its work includes Roblox game development, gameplay systems, LiveOps, game growth, analytics, player experience and thoughtful monetization.
+
+## Services
+- Roblox game development: gameplay, systems, features and ongoing improvements.
+- LiveOps: ongoing operations, updates and player engagement.
+- Game growth: positioning, acquisition thinking and growth experiments.
+- Analytics: understanding player behaviour and using data to guide decisions.
+- Monetization: designing monetization systems that support the player experience.
+
+## Games and projects
+- Guess The Anime — current Roblox project: https://www.roblox.com/games/117090975481234/Guess-The-Anime
+- Be The Manager — previous Roblox project: https://www.roblox.com/games/82605394674193/Be-The-Manager
+
+## Team
+- Mopy — founder and owner; UI design, scripting and QA testing.
+- Jamie — founder and owner; management, analytics, monetization and growth.
+
+## Contact
+- Discord community and contact: https://discord.gg/DQDMYmSn3E
+
+## Important notes
+- Game statistics displayed on the website are fetched from publicly available Roblox data where available.
+- Do not infer or invent performance figures, partnerships, credentials or services beyond what is stated on the official website.
+- The website is the canonical source for current studio information.

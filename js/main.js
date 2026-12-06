@@ -30,7 +30,7 @@
   } else $$('.reveal').forEach(el => el.classList.add('visible'));
   $('.menu-toggle')?.addEventListener('click', () => nav?.classList.toggle('menu-open'));
   $$('.nav nav a').forEach(link => link.addEventListener('click', () => nav?.classList.remove('menu-open')));
-  const tabs = $('.tab');
+  const tabs = $$('.tab');
   const currentGames = $('#current-games');
   const previousGames = $('#previous-games');
   const showGameGroup = group => {
@@ -53,6 +53,8 @@
     throw lastError || new Error('Roblox public API unavailable');
   };
   const loadRobloxGame = async card => {
+    if (card.dataset.statsLoading === 'true') return;
+    card.dataset.statsLoading = 'true';
     const placeId = card.dataset.gameId;
     const updated = $('.game-updated', card);
     const feature = $('.game-feature-image', card);
@@ -155,9 +157,12 @@
         thumbs.innerHTML = '<span class="thumbnail-note">NO PUBLIC GAME IMAGES AVAILABLE</span>';
       }
       if (feature) feature.dataset.galleryLoading = 'false';
+    } finally {
+      card.dataset.statsLoading = 'false';
     }
   };
-  const refreshRobloxGames=()=>cards.forEach(loadRobloxGame);
+  const cards = $$('.game-card[data-game-id]');
+  const refreshRobloxGames = () => cards.forEach(loadRobloxGame);
   refreshRobloxGames();
   setInterval(refreshRobloxGames,300000);
   const glow = $('.cursor-glow');
@@ -177,5 +182,6 @@
     musicMute?.addEventListener('click',()=>{if(audio.muted||audio.volume===0){audio.muted=false;audio.volume=previousVolume||0.28;if(musicVolume)musicVolume.value=String(audio.volume);if(musicMute)musicMute.textContent='♪';}else{previousVolume=audio.volume;audio.muted=true;if(musicMute)musicMute.textContent='×';}syncMusic();});
     audio.addEventListener('play',syncMusic);audio.addEventListener('pause',syncMusic);audio.addEventListener('volumechange',syncMusic);audio.addEventListener('error',()=>{if(musicStatus)musicStatus.textContent='AUDIO UNAVAILABLE';});
   }
-  $('#year').textContent = new Date().getFullYear();
+  const year = $('#year');
+  if (year) year.textContent = new Date().getFullYear();
 })();

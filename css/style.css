@@ -187,3 +187,9 @@
  .nav nav a.nav-home{min-height:46px}
  .nav-cta{min-height:40px;padding:0 13px;font-size:10px}
 }
+
+
+/* Home uses the same navigation treatment as every other section link */
+.nav nav a.nav-home{min-height:44px;padding:0 17px;border:1px solid #34260b30;background:#fff0c780;color:var(--ink);font:700 12px var(--display);letter-spacing:.015em}
+.nav nav a.nav-home:hover{background:#ffb800;color:var(--ink);border-color:#d18400;transform:translateY(-2px)}
+@media(max-width:650px){.nav nav a.nav-home{min-height:46px;padding:0 15px;font-size:13px}}

@@ -3,7 +3,7 @@
 > Pizza Mafia Games is an independent Roblox game studio focused on building experiences and helping games grow through development, LiveOps, analytics and monetization.
 
 ## Official website
-- https://mopy-dev.github.io/pizzamafia/
+- https://pizzamafia.mopy.cc/
 
 ## About
 Pizza Mafia Games is a small, highly skilled Roblox game studio. Its work includes Roblox game development, gameplay systems, LiveOps, game growth, analytics, player experience and thoughtful monetization.

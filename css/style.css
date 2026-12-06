@@ -199,3 +199,24 @@
 .nav nav a.nav-home{min-height:44px;padding:0 17px;border:0;background:transparent;color:#5e5138;font:700 12px var(--body);letter-spacing:normal}
 .nav nav a.nav-home:hover{background:transparent;color:#d18400;border:0;transform:none}
 @media(max-width:650px){.nav nav a.nav-home{min-height:46px;padding:0 15px;font-size:13px}}
+
+
+/* Restore the original navigation styling; keep HOME consistent with the other links */
+.nav nav{gap:34px;align-items:center}
+.nav nav a{display:inline;color:#5e5138;font:700 12px var(--body);letter-spacing:normal;min-height:0;padding:0;border:0;background:transparent;transition:color .2s}
+.nav nav a:hover{color:#d18400;background:transparent;border:0;transform:none}
+.nav nav a.nav-home{min-height:0;padding:0;border:0;background:transparent;color:#5e5138;font:700 12px var(--body);letter-spacing:normal}
+.nav nav a.nav-home:hover{background:transparent;color:#d18400;border:0;transform:none}
+.nav-cta{min-height:0;padding:13px 18px;display:inline-flex;font-size:12px;letter-spacing:normal}
+@media(max-width:900px) and (min-width:651px){
+ .nav{padding:0 6vw}
+ .nav nav{gap:34px}
+ .nav nav a{padding:0;font-size:12px}
+ .nav-cta{padding:13px 18px;font-size:12px}
+}
+@media(max-width:650px){
+ .nav nav{gap:10px}
+ .nav nav a{min-height:46px;padding:0 15px;font-size:13px}
+ .nav nav a.nav-home{min-height:46px;padding:0 15px;font-size:13px}
+ .nav-cta{min-height:40px;padding:0 13px;font-size:10px}
+}

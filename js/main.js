@@ -30,16 +30,6 @@
   } else $$('.reveal').forEach(el => el.classList.add('visible'));
   $('.menu-toggle')?.addEventListener('click', () => nav?.classList.toggle('menu-open'));
   $$('.nav nav a').forEach(link => link.addEventListener('click', () => nav?.classList.remove('menu-open')));
-  const tabs = $$('.tab');
-  const currentGames = $('#current-games');
-  const previousGames = $('#previous-games');
-  const showGameGroup = group => {
-    tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.filter === group));
-    if (currentGames) currentGames.hidden = group !== 'current';
-    if (previousGames) previousGames.hidden = group !== 'previous';
-  };
-  tabs.forEach(tab => tab.addEventListener('click', () => showGameGroup(tab.dataset.filter)));
-  showGameGroup('current');
   const statsFormat = value => Number(value || 0).toLocaleString('en-US');
   const getPublicJson = async (path, hosts) => {
     let lastError;

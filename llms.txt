@@ -15,9 +15,10 @@ Pizza Mafia Games is a small, highly skilled Roblox game studio. Its work includ
 - Analytics: understanding player behaviour and using data to guide decisions.
 - Monetization: designing monetization systems that support the player experience.
 
-## Games and projects
-- Guess The Anime — current Roblox project: https://www.roblox.com/games/117090975481234/Guess-The-Anime
-- Be The Manager — previous Roblox project: https://www.roblox.com/games/82605394674193/Be-The-Manager
+## Games
+- Guess The Anime: https://www.roblox.com/games/117090975481234/Guess-The-Anime
+- Be The Manager: https://www.roblox.com/games/82605394674193/Be-The-Manager
+- Fix PCs: https://www.roblox.com/games/100632832332148/Fix-PCs
 
 ## Team
 - Mopy — founder and owner; UI design, scripting and QA testing.

@@ -1,6 +1,6 @@
 const allowed = path => /^(?:games\/[0-9]+(?:\/(?:live|days|updates|charts))?|series)$/.test(path);
 
-export async function onRequest({ request, env, params, waitUntil }) {
+export async function onRequest({ request, params, waitUntil }) {
   if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
   const segments = Array.isArray(params.path) ? params.path : String(params.path || "").split("/");
   const path = segments.filter(Boolean).join("/");
@@ -15,10 +15,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
-  const headers = new Headers({ Accept: "application/json" });
-  if (env.ROTERMINAL_API_KEY) headers.set("Authorization", "Bearer " + env.ROTERMINAL_API_KEY);
-
-  const response = await fetch(upstream.toString(), { headers });
+  const response = await fetch(upstream.toString(), { headers: { Accept: "application/json" } });
   const outputHeaders = new Headers(response.headers);
   outputHeaders.set("Content-Type", "application/json; charset=utf-8");
   outputHeaders.set("Cache-Control", "public, max-age=0, s-maxage=" + (path.endsWith("/live") ? "10" : path.endsWith("/updates") || path.endsWith("/charts") ? "3600" : "1800"));

@@ -57,14 +57,14 @@
         if (cached && Date.now() - cached.savedAt < 3600000) game = cached.data;
       } catch {}
       if (!game) {
-        const profileResponse = await fetch('https://roterminal.co/api/v1/games/' + placeId, {cache:'no-store'});
+        const profileResponse = await fetch('/api/roterminal/games/' + placeId, {cache:'no-store'});
         if (!profileResponse.ok) throw new Error('RoTerminal profile HTTP ' + profileResponse.status);
         const profile = await profileResponse.json();
         game = profile.data;
         if (!game || !game.id) throw new Error('RoTerminal did not return this game');
         try { localStorage.setItem(cacheKey, JSON.stringify({savedAt:Date.now(),data:game})); } catch {}
       }
-      const liveResponse = await fetch('https://roterminal.co/api/v1/games/' + game.id + '/live', {cache:'no-store'});
+      const liveResponse = await fetch('/api/roterminal/games/' + game.id + '/live', {cache:'no-store'});
       const livePayload = liveResponse.ok ? await liveResponse.json() : null;
       const live = livePayload?.data || {};
       const currentPlaying = Number(live.playing_now ?? game.playing_now ?? 0);

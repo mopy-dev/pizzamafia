@@ -50,31 +50,36 @@
     const feature = $('.game-feature-image', card);
     const thumbs = $('.game-thumbnails', card);
     try {
-      const universe = await getPublicJson('/universes/v1/places/' + placeId + '/universe', ['https://apis.roblox.com','https://apis.roproxy.com']);
-      const universeId = universe.universeId;
-      if (!universeId) throw new Error('No universe ID returned');
-      const info = await getPublicJson('/v1/games?universeIds=' + universeId, ['https://games.roblox.com','https://games.roproxy.com']);
-      const game = info.data && info.data[0];
-      if (!game) throw new Error('No public game details returned');
-      $('.game-visits', card).textContent = statsFormat(game.visits);
-      $('.game-favorites', card).textContent = statsFormat(game.favoritedCount);
-      const currentPlaying = Number(game.playing || 0);
-      const playingElement = $('.game-playing', card);
-      const peakElement = $('.game-peak', card);
-      if (playingElement) playingElement.textContent = statsFormat(currentPlaying);
-      if (peakElement) {
-        const peakKey = 'pizza-mafia-peak-ccu-' + universeId;
-        let observedPeak = currentPlaying;
-        try {
-          const savedPeak = Number(localStorage.getItem(peakKey) || 0);
-          observedPeak = Math.max(savedPeak, currentPlaying);
-          if (observedPeak > savedPeak) localStorage.setItem(peakKey, String(observedPeak));
-        } catch {}
-        peakElement.textContent = statsFormat(observedPeak);
+      const cacheKey = 'pm-roterminal-profile-' + placeId;
+      let game;
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+        if (cached && Date.now() - cached.savedAt < 3600000) game = cached.data;
+      } catch {}
+      if (!game) {
+        const profileResponse = await fetch('https://roterminal.co/api/v1/games/' + placeId, {cache:'no-store'});
+        if (!profileResponse.ok) throw new Error('RoTerminal profile HTTP ' + profileResponse.status);
+        const profile = await profileResponse.json();
+        game = profile.data;
+        if (!game || !game.id) throw new Error('RoTerminal did not return this game');
+        try { localStorage.setItem(cacheKey, JSON.stringify({savedAt:Date.now(),data:game})); } catch {}
       }
-      if (updated) updated.textContent = 'UPDATED ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + ' · LIVE ROBLOX DATA';
+      const liveResponse = await fetch('https://roterminal.co/api/v1/games/' + game.id + '/live', {cache:'no-store'});
+      const livePayload = liveResponse.ok ? await liveResponse.json() : null;
+      const live = livePayload?.data || {};
+      const currentPlaying = Number(live.playing_now ?? game.playing_now ?? 0);
+      const visits = Number(game.visits || 0);
+      card.dataset.liveCcu = String(currentPlaying);
+      card.dataset.visits = String(visits);
+      $('.game-visits', card).textContent = statsFormat(visits);
+      $('.game-favorites', card).textContent = statsFormat(game.favorites);
+      $('.game-playing', card).textContent = statsFormat(currentPlaying);
+      $('.game-peak', card).textContent = statsFormat(game.high_since_tracking_began?.players ?? game.high_last_14_days?.players ?? game.high_last_24h ?? 0);
+      if (updated) updated.textContent = 'UPDATED ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + ' · ROTERMINAL DATA';
+      sortGameCards();
 
       if (!feature || feature.dataset.galleryLoaded === 'true' || feature.dataset.galleryLoading === 'true') return;
+      const universeId = game.id;
       feature.dataset.galleryLoading = 'true';
       if (thumbs) { thumbs.classList.add('is-loading'); thumbs.setAttribute('aria-busy','true'); }
       const imageHosts = ['https://thumbnails.roblox.com','https://thumbnails.roproxy.com'];
@@ -139,8 +144,8 @@
       showImage(images[0],0);
       if (thumbs) { thumbs.classList.remove('is-loading'); thumbs.setAttribute('aria-busy','false'); }
     } catch(error) {
-      console.error('Roblox data for place ' + placeId,error);
-      if (updated && !updated.textContent.includes('LIVE ROBLOX DATA')) updated.textContent = 'ROBLOX DATA UNAVAILABLE · RETRYING';
+      console.error('RoTerminal data for place ' + placeId,error);
+      if (updated && !updated.textContent.includes('ROTERMINAL DATA')) updated.textContent = 'ROTERMINAL DATA UNAVAILABLE · RETRYING';
       if (thumbs) {
         thumbs.classList.remove('is-loading');
         thumbs.setAttribute('aria-busy','false');
@@ -150,6 +155,16 @@
     } finally {
       card.dataset.statsLoading = 'false';
     }
+  };
+  const sortGameCards = () => {
+    const list = $('#all-games');
+    if (!list) return;
+    const cards = $$('.game-card[data-game-id]', list);
+    cards.sort((a,b) => {
+      const ccu = Number(b.dataset.liveCcu || -1) - Number(a.dataset.liveCcu || -1);
+      if (ccu) return ccu;
+      return Number(b.dataset.visits || 0) - Number(a.dataset.visits || 0);
+    }).forEach(card => list.append(card));
   };
   const cards = $$('.game-card[data-game-id]');
   const refreshRobloxGames = () => cards.forEach(loadRobloxGame);

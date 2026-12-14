@@ -459,3 +459,159 @@ footer a:hover{color:#ffc45c}
  .founder-grid{grid-template-columns:1fr;gap:16px;margin-top:45px}.founder-photo{height:360px}.contact-title{font-size:clamp(68px,16vw,112px)}.contact-bottom{gap:14px;flex-wrap:wrap}footer{padding:25px 7vw;flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.nav,.service-card,.game-card,.founder-card,.hero-banner,.mafia-interlude-bg,.founders:before{transform:none!important}}
+
+
+
+/* BRAND PALETTE REFRESH — bring back the original pizza-gold warmth, with richer accents */
+:root{
+ --cream:#ffe18a;--paper:#fff3cf;--gold:#ffb800;--orange:#f39b00;--ink:#211b12;
+ --tomato:#e6533d;--basil:#54845b;--berry:#8f4052;--sky:#6e9fb0;--plum:#49334f;
+ --muted:#786b4f;
+}
+.nav.scrolled{background:#fff3cfe8;border-color:#e4b85c88}
+.nav nav a:hover,.nav nav a.is-active{color:var(--tomato)}
+.nav-cta{background:var(--tomato);color:#fff4d1;box-shadow:0 5px 0 #9e382c}
+.nav-cta:hover{background:#c94434;transform:translateY(-2px)}
+
+/* FAMILY INTERLUDE — make it feel like a cinematic title sequence, not a plain banner */
+.mafia-interlude{
+ min-height:700px;padding:110px 8vw;
+ background:radial-gradient(ellipse at 50% 48%,#75401f 0%,#301b20 52%,#11131a 100%);
+ color:#fff3d8;
+}
+.mafia-interlude-bg{
+ inset:-2%;
+ background-image:url('../mafia.png');
+ background-position:center 46%;
+ background-size:cover;
+ filter:saturate(1.12) contrast(1.08);
+ opacity:.78;
+ transform:scale(1.07);
+}
+.mafia-interlude:after{
+ z-index:0;inset:0;
+ background:
+  linear-gradient(90deg,#14111be8 0%,#23151bc0 28%,#2d1b16a6 55%,#11131ad9 100%),
+  linear-gradient(0deg,#11131ae8 0%,transparent 42%,#11131a55 100%);
+}
+.mafia-interlude:before{
+ inset:24px;border:1px solid #ffc44b80;
+ box-shadow:inset 0 0 90px #ffb80012,0 0 60px #ffb80012;
+}
+.mafia-interlude-content{max-width:1050px;padding:70px 20px}
+.mafia-stamp{
+ display:inline-grid;place-items:center;width:108px;height:108px;
+ margin-bottom:22px;border-radius:50%;transform:rotate(-9deg);
+ background:linear-gradient(145deg,#ffcf55,#f39b00);color:#291b12;
+ border:5px double #6f391d;box-shadow:0 14px 40px #0007;
+ font:900 12px/1.2 var(--display);letter-spacing:.1em;
+}
+.mafia-interlude-content>p{color:#ffcb69;font-size:11px;letter-spacing:.34em}
+.mafia-interlude-content h2{
+ margin:18px 0 24px;font-size:clamp(68px,11vw,154px);
+ line-height:.78;letter-spacing:-.105em;
+ text-shadow:0 16px 70px #000b;
+}
+.mafia-interlude-content h2 span{
+ display:inline-block;color:#ffc247;
+ -webkit-text-stroke:1px #fff0bf;
+ text-shadow:5px 7px 0 #9d432f,0 18px 60px #0009;
+}
+.mafia-interlude-content small{color:#f7d9a5;letter-spacing:.3em}
+.mafia-interlude-tag{color:#ffdc9b;letter-spacing:.24em}
+.mafia-pizza{filter:drop-shadow(0 14px 24px #0008)}
+.pizza-one{left:9%;top:17%}.pizza-two{right:9%;bottom:14%}
+.mafia-pizza img{filter:drop-shadow(0 0 18px #ffb80066)}
+/* Give the family chapter a more intentional layout on narrow screens */
+@media(max-width:650px){
+ .mafia-interlude{min-height:570px;padding:75px 6vw}
+ .mafia-interlude:before{inset:12px}
+ .mafia-interlude-content h2{font-size:clamp(60px,15vw,96px)}
+ .mafia-stamp{width:82px;height:82px;font-size:10px}
+ .mafia-interlude-content small{font-size:8px;line-height:1.8}
+}
+
+/* ABOUT — retain the familiar cream/gold identity, add tomato and basil details */
+.intro{background:linear-gradient(135deg,#fff3cf 0%,#ffe8b0 58%,#f8dca0 100%)}
+.intro:before{color:#e8c87955}
+.intro h2 span{color:var(--tomato)}
+.intro>.kicker{color:#a45a22}
+.intro-copy{border-color:#d6a85b}
+.intro-copy b{color:var(--basil)}
+.intro:after{border-color:#54845b35;box-shadow:0 0 0 45px #54845b0c,0 0 0 100px #e6533d09}
+
+/* SERVICES — colorful, layered operation room; keep the existing mafia photo but frame it right */
+.services{
+ background:
+  radial-gradient(ellipse at 8% 12%,#9b4a3c66 0%,transparent 36%),
+  radial-gradient(ellipse at 92% 78%,#477b6b66 0%,transparent 38%),
+  linear-gradient(125deg,#2c2031 0%,#201d2b 48%,#19252b 100%);
+}
+.services:after{
+ background-position:calc(50% + 105px) center;
+ background-size:cover;
+ background-repeat:no-repeat;
+ opacity:.34;
+ filter:saturate(1.18) contrast(1.08);
+}
+.services:before{color:#ffcc6a12}
+.services .kicker{color:#ffca68}
+.services .section-title span{color:#ffbd45}
+.services .aside{color:#e0d1c5}
+.service-card{
+ border-color:#ffffff30;
+ background:linear-gradient(145deg,#ffffff1b,#ffffff08);
+ box-shadow:inset 0 1px 0 #ffffff20,0 24px 60px #080b1260;
+}
+.service-card:nth-child(1){background:linear-gradient(145deg,#a84f456b,#ffffff0b 75%);border-color:#e98a7770}
+.service-card:nth-child(2){background:linear-gradient(145deg,#b77b2e70,#ffffff0b 75%);border-color:#ffc45b80}
+.service-card:nth-child(3){background:linear-gradient(145deg,#477d786b,#ffffff0b 75%);border-color:#7fc4b980}
+.service-card:nth-child(4){background:linear-gradient(145deg,#79516f70,#ffffff0b 75%);border-color:#c58bbd80}
+.service-card:nth-child(1) small,.service-card:nth-child(1) b{color:#ffab9b}
+.service-card:nth-child(2) small,.service-card:nth-child(2) b{color:#ffd27a}
+.service-card:nth-child(3) small,.service-card:nth-child(3) b{color:#9fe0d1}
+.service-card:nth-child(4) small,.service-card:nth-child(4) b{color:#e7b6dc}
+
+/* GAMES — bring the original gold back into the arcade palette */
+.games{background:
+ radial-gradient(ellipse at 5% 90%,#8d4c3e44 0%,transparent 38%),
+ radial-gradient(ellipse at 92% 8%,#477d7860 0%,transparent 38%),
+ linear-gradient(145deg,#17232d,#18202a 65%,#241c2a);
+}
+.games .section-title span{color:#ffc14b}
+.games>.kicker{color:#a8dfd0}
+.games:after{border-color:#ffbd4540;box-shadow:0 0 0 45px #e6533d0c,0 0 0 95px #54845b0b}
+.game-card{border-color:#ffffff32;background:linear-gradient(145deg,#ffffff1b,#ffffff08)}
+.game-status{background:#e6533d;color:#fff4d1}
+.game-play{background:#ffbd45;color:#211b12}
+.game-play:hover{background:#ffe18a}
+
+/* TEAM — richer tomato/burgundy with warm gold and basil accents */
+.founders{
+ background:
+  radial-gradient(ellipse at 12% 18%,#a94e4566 0%,transparent 42%),
+  radial-gradient(ellipse at 88% 85%,#477b6655 0%,transparent 42%),
+  linear-gradient(135deg,#321c2b,#211a28 72%);
+}
+.founders:before{
+ background-position:calc(50% + 55px) 46%;
+ filter:saturate(.9) contrast(1.06);
+ opacity:.6;
+}
+.founders .kicker{color:#ffca76}
+.founders .section-title span{color:#ffbd65}
+.founder-card{border-color:#ffffff42;background:linear-gradient(145deg,#ffffff2b,#ffffff0b)}
+.founder-info b{color:#ffc16a}
+
+/* CONTACT — signature pizza gold with a tomato-red call to action */
+.contact{background:
+ radial-gradient(ellipse at 85% 20%,#fff3b7 0%,transparent 36%),
+ linear-gradient(125deg,#ffbd45 0%,#f39b35 54%,#e97843 100%);
+}
+.contact-title span{color:#fff2cf;-webkit-text-stroke:1px #a84a32;text-shadow:7px 8px 0 #bd5737}
+.contact .button.dark{background:var(--tomato);color:#fff4d1;box-shadow:0 7px 0 #923a30}
+.contact .button.dark:hover{background:#c94434;box-shadow:0 12px 0 #923a30}
+.contact .kicker{color:#8f3d2c}
+.contact-bottom{border-color:#8f3d2c66;color:#653326}
+footer{background:#211b2a;color:#ffe8b8}
+footer a:hover{color:#ffbd45}

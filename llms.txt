@@ -20,6 +20,14 @@ Pizza Mafia Games is a small, highly skilled Roblox game studio. Its work includ
 - Be The Manager: https://www.roblox.com/games/82605394674193/Be-The-Manager
 - Fix PCs: https://www.roblox.com/games/100632832332148/Fix-PCs
 
+## Game analytics
+- Analytics overview: https://pizzamafia.mopy.cc/analytics/
+- Guess The Anime analytics: https://pizzamafia.mopy.cc/analytics/guess-the-anime/
+- Be The Manager analytics: https://pizzamafia.mopy.cc/analytics/be-the-manager/
+- Fix PCs analytics: https://pizzamafia.mopy.cc/analytics/fix-pcs/
+- Public game performance data is supplied by RoTerminal. The analytics pages show live players, tracked peaks, player history, daily visits, favorites, likes, update impact, Roblox chart positions, genre competitors and game milestones where available.
+- Private Roblox Creator Analytics (such as detailed retention, DAU/MAU and revenue) are not shown unless the game owner connects the game and has the required access in RoTerminal.
+
 ## Team
 - Mopy — founder and owner; UI design, scripting and QA testing.
 - Jamie — founder and owner; management, analytics, monetization and growth.

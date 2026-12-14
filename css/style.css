@@ -237,3 +237,104 @@
 .tab.active:hover{background:#3a2b17;color:#ffd15a;transform:translateY(-2px);box-shadow:0 5px 0 #a96d00}
 .tab i{margin-left:14px;font-size:12px}
 @media(max-width:650px){.tabs{gap:10px}.tab{min-height:48px;padding:14px 20px;font-size:12px}}
+
+
+/* CINEMATIC EXPERIENCE LAYER */
+:root{--mafia-shadow:0 28px 80px #21170d20;--mafia-ease:cubic-bezier(.2,.75,.2,1)}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{background:#17140f}
+main{position:relative;isolation:isolate}
+.scroll-progress{position:fixed;z-index:90;top:0;left:0;width:100%;height:3px;pointer-events:none;background:#211b1210}
+.scroll-progress span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#d77e00,#ffcf50);transform:scaleX(0);transform-origin:left;will-change:transform}
+.nav{backdrop-filter:blur(0);transition:height .45s var(--mafia-ease),background .45s,box-shadow .45s,border-color .45s}
+.nav.scrolled{background:#fff1d9e8;border-color:#fff8;box-shadow:0 12px 50px #21170d18}
+.nav nav a{position:relative;transition:color .25s}
+.nav nav a:after{content:'';position:absolute;left:0;right:100%;bottom:-9px;height:2px;background:#d18400;transition:right .3s var(--mafia-ease)}
+.nav nav a:hover:after,.nav nav a.is-active:after{right:0}
+.hero-scroll{height:205vh}
+.hero{isolation:isolate}
+.hero:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 74% 45%,#fff5cf90,transparent 42%),linear-gradient(125deg,#ffe9a7 0%,#ffe18a 52%,#f6c95c 100%);z-index:-1}
+.hero-copy{will-change:transform,opacity}
+.hero-title span{transform:translateY(35px);filter:blur(8px);animation:cinemaTitle 1s var(--mafia-ease) forwards}
+.hero-title span:nth-child(2){animation-delay:.15s}.hero-title span:nth-child(3){animation-delay:.3s}
+@keyframes cinemaTitle{to{clip-path:inset(0 0 -10% 0);transform:translateY(0);filter:blur(0)}}
+.hero-art{perspective:1200px;transform-style:preserve-3d;will-change:transform}
+.hero-banner{transform:translateZ(42px) rotateY(-7deg) rotateX(3deg);transition:filter .5s}
+.hero-art:after{content:'';position:absolute;z-index:-1;width:70%;height:15%;bottom:12%;border-radius:50%;background:#7d4b0030;filter:blur(30px);transform:rotateX(70deg) translateZ(-40px)}
+.art-ring{transform:translateZ(-55px);will-change:transform}
+.art-glow{transform:translateZ(-90px)}
+.sticker{transform:translateZ(95px) rotate(12deg);animation:stickerFloat 5s ease-in-out infinite}
+@keyframes stickerFloat{50%{translate:0 -13px;rotate:5deg}}
+.art-caption{transform:translateZ(55px)}
+.ticker{position:relative;z-index:2;box-shadow:0 14px 40px #21170d12}
+.mafia-interlude{isolation:isolate;overflow:hidden}
+.mafia-interlude-bg{transform:scale(1.08);will-change:transform;transition:transform 1.2s var(--mafia-ease)}
+.mafia-interlude:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,#100d0ae8,#1c130a99 55%,#100d0ae8)}
+.mafia-interlude-content{transform:translateZ(0)}
+.section{position:relative;overflow:clip}
+.intro{background:linear-gradient(145deg,#fff3cf 0%,#f7e6bd 100%)}
+.intro:after,.games:after{content:'';position:absolute;pointer-events:none;width:48vw;aspect-ratio:1;border:1px solid #d18a1830;border-radius:50%;right:-28vw;top:14%;box-shadow:0 0 0 42px #d18a1809,0 0 0 90px #d18a1807}
+.stats{position:relative}
+.stats div{transition:transform .5s var(--mafia-ease)}
+.stats div:hover{transform:translateY(-8px)}
+.services{background:radial-gradient(ellipse at 80% 10%,#594126 0%,transparent 42%),linear-gradient(135deg,#211b14,#30251a 70%,#1b1712)}
+.service-card{transform-style:preserve-3d;perspective:900px;will-change:transform;box-shadow:0 0 0 1px #ffffff08 inset;transition:transform .55s var(--mafia-ease),border-color .4s,background .4s,box-shadow .4s}
+.service-card:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,#ffffff12,transparent 42%);opacity:0;transition:opacity .4s}
+.service-card:hover{box-shadow:0 25px 55px #0005}
+.service-card:hover:before{opacity:1}
+.service-card>*{transform:translateZ(18px)}
+.service-card.featured{background:linear-gradient(145deg,#ffc83d,#e99a00)}
+.games{background:linear-gradient(145deg,#f8ebca,#f0dcae)}
+.games-head{position:relative}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:26px}
+.game-card{width:100%;max-width:none;padding:12px;background:#fff7e5;border:1px solid #5b411b1a;box-shadow:0 8px 30px #4c35100b;transform-style:preserve-3d;perspective:1200px;will-change:transform;transition:transform .55s var(--mafia-ease),box-shadow .55s,border-color .4s}
+.game-card:hover{box-shadow:0 30px 75px #4c35102b;border-color:#d99b2b}
+.game-image{height:clamp(220px,25vw,360px);transform:translateZ(12px);transform-origin:center;overflow:hidden}
+.game-feature-image{transition:transform .9s var(--mafia-ease),filter .7s}
+.game-card:hover .game-feature-image{transform:scale(1.045);filter:saturate(1.12)}
+.game-image:before{z-index:1;pointer-events:none}
+.game-image-shade{z-index:1}
+.game-status,.game-open{z-index:2}
+.game-meta{transform:translateZ(20px)}
+.game-live-stats{transform:translateZ(12px);background:#211b12;color:#fff0c8}
+.game-live-stats>div{transition:background .3s}
+.game-live-stats>div:hover{background:#ffffff0b}
+.game-data-footer{transform:translateZ(8px)}
+.game-thumbnails{overflow-x:auto}
+.game-thumb{transition:transform .3s,opacity .3s,box-shadow .3s}
+.game-thumb:hover{transform:translateY(-3px)}
+.games-foot{max-width:none;margin-top:26px}
+.founders{background:#1b1712}
+.founders:before{filter:saturate(.72);transform:scale(1.04);transition:transform 1.2s var(--mafia-ease)}
+.founder-grid{max-width:none;perspective:1200px}
+.founder-card{transform-style:preserve-3d;transition:transform .55s var(--mafia-ease),border-color .4s,box-shadow .4s}
+.founder-card:hover{box-shadow:0 30px 70px #0006}
+.founder-photo{transform:translateZ(10px);overflow:hidden}
+.founder-photo img{filter:saturate(.82);transition:transform .9s var(--mafia-ease),filter .7s}
+.founder-card:hover .founder-photo img{filter:saturate(1.08)}
+.founder-info{transform:translateZ(20px)}
+.contact{background:radial-gradient(ellipse at 50% 30%,#ffda70,#ffb800 70%);isolation:isolate}
+.contact:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.16;background-image:linear-gradient(45deg,transparent 48%,#6e4700 49%,transparent 50%);background-size:42px 42px;mask-image:linear-gradient(to bottom,transparent,#000)}
+.contact-title{transform:translateZ(0)}
+.contact .button{box-shadow:0 8px 0 #9e6500;transition:transform .3s var(--mafia-ease),box-shadow .3s}
+.contact .button:hover{transform:translateY(-6px);box-shadow:0 14px 0 #9e6500}
+footer{background:#17140f;color:#f9e7bd;padding:28px 8vw}
+.reveal{opacity:0;transform:translate3d(0,48px,0) scale(.985);filter:blur(5px);transition:opacity .9s var(--mafia-ease),transform .9s var(--mafia-ease),filter .9s var(--mafia-ease)}
+.reveal.visible{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+.service-grid .service-card:nth-child(2){transition-delay:.08s}.service-grid .service-card:nth-child(3){transition-delay:.16s}.service-grid .service-card:nth-child(4){transition-delay:.24s}
+.game-card:nth-child(2){transition-delay:.08s}.game-card:nth-child(3){transition-delay:.16s}
+.founder-card:nth-child(2){transition-delay:.12s}
+.music-player{box-shadow:0 18px 55px #21170d30;backdrop-filter:blur(16px)}
+@media(min-width:901px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game-card:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 13px);justify-self:center}}
+@media(max-width:900px){.game-grid{grid-template-columns:1fr}.game-card:last-child:nth-child(odd){grid-column:auto;width:100%}}
+@media(max-width:650px){.hero-scroll{height:155vh}.hero{min-height:720px}.hero-art{min-height:300px}.hero-banner{width:100%}.art-ring{width:75vw}.game-grid{gap:18px}.game-image{height:250px}.section{overflow:hidden}.reveal{transform:translate3d(0,28px,0) scale(.99)}}
+@media(hover:hover) and (pointer:fine){
+ .service-card,.game-card,.founder-card{transform:perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(var(--lift,0px))}
+ .service-card:hover,.game-card:hover,.founder-card:hover{--lift:-4px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .reveal{opacity:1;transform:none;filter:none}
+ .scroll-progress{display:none}
+}

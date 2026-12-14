@@ -196,7 +196,7 @@
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     if (progressBar) progressBar.style.transform = 'scaleX(' + Math.min(1, scrollY / maxScroll) + ')';
     if (!reducedMotion) {
-      $('.mafia-interlude-bg,.founders:before').forEach(el => {
+      $('.mafia-interlude-bg').forEach(el => {
         const parent = el.classList.contains('mafia-interlude-bg') ? el.parentElement : el.parentElement;
         const rect = parent.getBoundingClientRect();
         const progress = (innerHeight - rect.top) / (innerHeight + rect.height);

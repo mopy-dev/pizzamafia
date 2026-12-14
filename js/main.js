@@ -172,6 +172,63 @@
     musicMute?.addEventListener('click',()=>{if(audio.muted||audio.volume===0){audio.muted=false;audio.volume=previousVolume||0.28;if(musicVolume)musicVolume.value=String(audio.volume);if(musicMute)musicMute.textContent='♪';}else{previousVolume=audio.volume;audio.muted=true;if(musicMute)musicMute.textContent='×';}syncMusic();});
     audio.addEventListener('play',syncMusic);audio.addEventListener('pause',syncMusic);audio.addEventListener('volumechange',syncMusic);audio.addEventListener('error',()=>{if(musicStatus)musicStatus.textContent='AUDIO UNAVAILABLE';});
   }
+
+  const progressBar = $('#scroll-progress span');
+  const sections = $('main section[id], main section#about, main section#services, main section#games, main section#founders');
+  const navLinks = $('.nav nav a[href^="#"]');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const updateExperience = () => {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    if (progressBar) progressBar.style.transform = 'scaleX(' + Math.min(1, scrollY / maxScroll) + ')';
+    if (!reducedMotion) {
+      $('.mafia-interlude-bg,.founders:before').forEach(el => {
+        const parent = el.classList.contains('mafia-interlude-bg') ? el.parentElement : el.parentElement;
+        const rect = parent.getBoundingClientRect();
+        const progress = (innerHeight - rect.top) / (innerHeight + rect.height);
+        el.style.setProperty('--scene-progress', Math.max(0, Math.min(1, progress)).toFixed(3));
+      });
+    }
+    let active = '';
+    sections.forEach(section => { if (section.getBoundingClientRect().top < innerHeight * .42) active = section.id; });
+    navLinks.forEach(link => link.classList.toggle('is-active', Boolean(active) && link.getAttribute('href') === '#' + active));
+  };
+  let experienceTick = false;
+  addEventListener('scroll', () => {
+    if (!experienceTick) {
+      requestAnimationFrame(() => { updateExperience(); experienceTick = false; });
+      experienceTick = true;
+    }
+  }, {passive:true});
+  updateExperience();
+  if (!reducedMotion && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    $('.service-card,.game-card,.founder-card').forEach(card => {
+      card.addEventListener('pointermove', event => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        card.style.setProperty('--tilt-y', (x * 5).toFixed(2) + 'deg');
+        card.style.setProperty('--tilt-x', (-y * 4).toFixed(2) + 'deg');
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--tilt-x','0deg');
+        card.style.setProperty('--tilt-y','0deg');
+      });
+    });
+    const heroArt = $('.hero-art');
+    heroArt?.addEventListener('pointermove', event => {
+      const rect = heroArt.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - .5;
+      const y = (event.clientY - rect.top) / rect.height - .5;
+      heroArt.style.setProperty('--pointer-x', (x * 7).toFixed(2) + 'deg');
+      heroArt.style.setProperty('--pointer-y', (-y * 6).toFixed(2) + 'deg');
+      const banner = $('.hero-banner', heroArt);
+      if (banner) banner.style.transform = 'translateZ(42px) rotateY(' + (-7 + x * 7).toFixed(2) + 'deg) rotateX(' + (3 - y * 6).toFixed(2) + 'deg)';
+    });
+    heroArt?.addEventListener('pointerleave', () => {
+      const banner = $('.hero-banner', heroArt);
+      if (banner) banner.style.transform = '';
+    });
+  }
   const year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 })();

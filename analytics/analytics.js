@@ -45,20 +45,20 @@
     set('game-name',game.name);set('game-subtitle','Live game intelligence, player history and public Roblox performance.');
     const status=document.getElementById('data-status');if(status)status.textContent='LOADING ROTERMINAL DATA…';
     try{
-      const [profile,series,days,updates,charts]=await Promise.all([
-        cached('profile-'+id,async()=> (await get('/games/'+id)).data,1800000),
-        cached('series-'+id,async()=> (await get('/series?games='+id+'&days=30')).data,1800000),
-        cached('days-'+id,async()=> (await get('/games/'+id+'/days?days=30')).data,1800000),
-        cached('updates-'+id,async()=> (await get('/games/'+id+'/updates?limit=10')).data,1800000),
-        cached('charts-'+id,async()=> (await get('/games/'+id+'/charts')).data,1800000)
-      ]);
+      const profile=await cached('profile-'+id,async()=> (await get('/games/'+id)).data,1800000);
       const universe=profile.id;
+      const [series,days,updates,charts]=await Promise.all([
+        cached('series-'+universe,async()=> (await get('/series?games='+universe+'&days=30')).data,1800000),
+        cached('days-'+universe,async()=> (await get('/games/'+universe+'/days?days=30')).data,1800000),
+        cached('updates-'+universe,async()=> (await get('/games/'+universe+'/updates?limit=10')).data,1800000),
+        cached('charts-'+universe,async()=> (await get('/games/'+universe+'/charts')).data,1800000)
+      ]);
       let live=profile.playing_now;
       try{live=(await get('/games/'+universe+'/live')).data.playing_now??live;}catch{}
       set('game-name',profile.name||game.name);
       set('game-subtitle',(profile.genre||'Roblox experience')+' · '+(profile.developer||'Pizza Mafia Games'));
       set('data-status','LIVE DATA · '+date(profile.as_of||new Date().toISOString()));
-      set('roterminal-link',profile.link||'https://roterminal.co/g/'+universe);
+      const sourceLink=document.getElementById('roterminal-link');if(sourceLink)sourceLink.href=profile.link||'https://roterminal.co/g/'+universe;
       const high=profile.high_since_tracking_began?.players??profile.high_last_14_days?.players??profile.high_last_24h;
       const momentum=profile.momentum?.stage||'Not enough history';
       const metrics=[

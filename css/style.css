@@ -734,3 +734,19 @@ footer a:hover{color:#ffbd45}
  .services .service-card{min-height:270px;padding:24px 21px}
  .services:after{background-position:65% center}
 }
+
+
+/* LANDING HERO ACCENT TUNE — keep the red accents for lower sections */
+.hero-title em{color:#d88908!important}
+.hero-title .outline{-webkit-text-stroke-color:#d99a19!important}
+.hero .dark{background:#e5a323!important;color:#30200b!important;box-shadow:0 6px 0 #b87912!important}
+.hero .dark:hover{background:#f2b83d!important}
+.hero .eyebrow i{background:#e5a323!important;box-shadow:0 0 0 5px #e5a32325!important}
+.hero .eyebrow{color:#93651c!important}
+.hero:before{
+ background:
+  radial-gradient(ellipse at 78% 38%,#fff9d9 0%,#fff0bd99 38%,transparent 66%),
+  radial-gradient(ellipse at 8% 90%,#f8d77d88 0%,transparent 42%),
+  linear-gradient(125deg,#fff6d5 0%,#ffedb0 52%,#f7d77f 100%)!important;
+}
+.hero .ghost{border-color:#b78a3b66!important;color:#60451d!important}

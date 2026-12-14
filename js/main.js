@@ -189,14 +189,14 @@
   }
 
   const progressBar = $('#scroll-progress span');
-  const sections = $('main section[id]');
+  const sections = $$('main section[id]');
   const navLinks = $('.nav nav a[href^="#"]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const updateExperience = () => {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     if (progressBar) progressBar.style.transform = 'scaleX(' + Math.min(1, scrollY / maxScroll) + ')';
     if (!reducedMotion) {
-      $('.mafia-interlude-bg').forEach(el => {
+      $$('.mafia-interlude-bg').forEach(el => {
         const parent = el.classList.contains('mafia-interlude-bg') ? el.parentElement : el.parentElement;
         const rect = parent.getBoundingClientRect();
         const progress = (innerHeight - rect.top) / (innerHeight + rect.height);
@@ -216,7 +216,7 @@
   }, {passive:true});
   updateExperience();
   if (!reducedMotion && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    $('.service-card,.game-card,.founder-card').forEach(card => {
+    $$('.service-card,.game-card,.founder-card').forEach(card => {
       card.addEventListener('pointermove', event => {
         const rect = card.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width - .5;

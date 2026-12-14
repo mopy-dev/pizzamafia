@@ -750,3 +750,6 @@ footer a:hover{color:#ffbd45}
   linear-gradient(125deg,#fff6d5 0%,#ffedb0 52%,#f7d77f 100%)!important;
 }
 .hero .ghost{border-color:#b78a3b66!important;color:#60451d!important}
+
+/* RoTerminal-powered game analytics links */
+.game-analytics-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 13px;border:1px solid #ffc45b66;border-radius:9px;color:#ffe0a0;font-size:9px;font-weight:800;letter-spacing:.08em;transition:.2s;white-space:nowrap}.game-analytics-link:hover{background:#ffc45b;color:#211b12;transform:translateY(-2px)}.game-meta>div:last-child{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

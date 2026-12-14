@@ -2,7 +2,8 @@ const allowed = path => /^(?:games\/[0-9]+(?:\/(?:live|days|updates|charts))?|se
 
 export async function onRequest({ request, env, params, waitUntil }) {
   if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
-  const path = String(params.path || "").split("/").filter(Boolean).join("/");
+  const segments = Array.isArray(params.path) ? params.path : String(params.path || "").split("/");
+  const path = segments.filter(Boolean).join("/");
   if (!allowed(path)) return new Response("Not found", { status: 404 });
 
   const incoming = new URL(request.url);

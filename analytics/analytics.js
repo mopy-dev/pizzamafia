@@ -93,7 +93,12 @@
         row('New players per day (estimate)',fmt(profile.new_players_a_day)),
         row('Accounts ever played (estimate)',fmt(profile.played_by_accounts)),
         row('Game passes',fmt(profile.store?.passes)),
-        row('Cheapest game pass',profile.store?.cheapest_robux!=null?fmt(profile.store.cheapest_robux)+' R
+        row('Cheapest game pass',profile.store?.cheapest_robux!=null?fmt(profile.store.cheapest_robux)+' R$':'—'),
+        row('Typical game pass',profile.store?.typical_robux!=null?fmt(profile.store.typical_robux)+' R$':'—'),
+        row('Most expensive game pass',profile.store?.priciest_robux!=null?fmt(profile.store.priciest_robux)+' R$':'—'),
+        row('Roblox total players online',fmt(profile.all_of_roblox?.playing_now)),
+        row('Roblox 24h change',pct(profile.all_of_roblox?.change_24h))
+      ].join('');
       const dataset=series.datasets?.[0];renderChart('player-chart',dataset);
       const daily=days.days||[];
       document.getElementById('daily-rows').innerHTML=daily.slice(0,30).map(d=>'<tr><td>'+safe(d.day)+'</td><td>'+fmt(d.average)+'</td><td>'+fmt(d.peak)+'</td><td>'+fmt(d.low)+'</td><td>'+fmt(d.visits_that_day)+'</td><td>'+(d.partial?'<span class="tag">PARTIAL</span>':safe(d.what_happened||'—'))+'</td></tr>').join('')||'<tr><td colspan="6">No daily history available.</td></tr>';

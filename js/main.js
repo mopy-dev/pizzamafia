@@ -189,7 +189,7 @@
   }
 
   const progressBar = $('#scroll-progress span');
-  const sections = $('main section[id], main section#about, main section#services, main section#games, main section#founders');
+  const sections = $('main section[id]');
   const navLinks = $('.nav nav a[href^="#"]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const updateExperience = () => {

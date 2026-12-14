@@ -4,7 +4,7 @@
     {id:'82605394674193',slug:'be-the-manager',name:'Be The Manager'},
     {id:'100632832332148',slug:'fix-pcs',name:'Fix PCs'}
   ];
-  const api='https://roterminal.co/api/v1';
+  const api='/api/roterminal';
   const fmt=v=>v==null?'—':Number(v).toLocaleString('en-US');
   const pct=v=>v==null?'—':(Number(v)>0?'+':'')+Number(v).toFixed(1)+'%';
   const date=v=>v?new Date(v).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'—';

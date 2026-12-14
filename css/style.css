@@ -338,3 +338,6 @@ footer{background:#17140f;color:#f9e7bd;padding:28px 8vw}
  .reveal{opacity:1;transform:none;filter:none}
  .scroll-progress{display:none}
 }
+
+.mafia-interlude-bg{transform:translate3d(0,calc((var(--scene-progress,0) - .5)*-54px),0) scale(1.12)}
+.founders:before{transform:translate3d(0,calc((var(--scene-progress,0) - .5)*-34px),0) scale(1.06)}
